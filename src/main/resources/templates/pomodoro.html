@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>⏱️ Pomodoro Timer</h1>
+        </div>
+
+        <div class="pomodoro-container">
+            <div class="pomodoro-card">
+                <!-- Timer Display -->
+                <div class="timer-display">
+                    <div class="timer-circle">
+                        <span id="timer">25:00</span>
+                    </div>
+                    <p id="timerLabel" class="timer-label">Focus Time</p>
+                </div>
+
+                <!-- Timer Controls -->
+                <div class="timer-controls">
+                    <button id="startBtn" onclick="startTimer()" class="btn btn-success btn-large">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button id="pauseBtn" onclick="pauseTimer()" class="btn btn-warning btn-large" style="display:none">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button onclick="resetTimer()" class="btn btn-danger btn-large">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+
+                <!-- Timer Settings -->
+                <div class="timer-settings">
+                    <button onclick="setTimer(25)" class="btn btn-outline active-timer">25 min</button>
+                    <button onclick="setTimer(45)" class="btn btn-outline">45 min</button>
+                    <button onclick="setTimer(60)" class="btn btn-outline">60 min</button>
+                    <button onclick="setTimer(5)" class="btn btn-outline">5 min Break</button>
+                    <button onclick="setTimer(15)" class="btn btn-outline">15 min Break</button>
+                </div>
+
+                <!-- Subject Selection -->
+                <div class="form-group">
+                    <label>Studying Subject:</label>
+                    <select id="pomodoroSubject">
+                        <option value="">Select Subject</option>
+                        <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${sub.name}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pomodoro Stats -->
+            <div class="pomodoro-stats">
+                <div class="stat-card stat-purple">
+                    <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${totalPomodoros}">0</h3>
+                        <p>Total Pomodoros</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-green">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-info">
+                        <h3 th:text="${todayMinutes}">0</h3>
+                        <p>Minutes Today</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-blue">
+                    <div class="stat-icon"><i class="fas fa-hashtag"></i></div>
+                    <div class="stat-info">
+                        <h3 id="sessionCount">0</h3>
+                        <p>This Session</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/pomodoro.js}"></script>
+</body>
+</html>

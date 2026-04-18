@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📚 Subjects</h1>
+            <button class="btn btn-primary" onclick="openModal('addSubjectModal')">
+                <i class="fas fa-plus"></i> Add Subject
+            </button>
+        </div>
+
+        <div th:if="${#lists.isEmpty(subjects)}" class="empty-state-large">
+            <i class="fas fa-book-open"></i>
+            <h3>No Subjects Yet</h3>
+            <p>Add your first subject to get started!</p>
+        </div>
+
+        <div class="subjects-grid">
+            <div th:each="subject : ${subjects}" class="subject-card"
+                 th:style="'border-left: 5px solid ' + ${subject.color != null ? subject.color : '#667eea'}">
+                <div class="subject-header">
+                    <h3 th:text="${subject.name}"></h3>
+                    <div class="subject-actions">
+                        <button class="btn-icon" th:onclick="'editSubject(' + ${subject.id} + ')'">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <a th:href="@{/subjects/delete/{id}(id=${subject.id})}" class="btn-icon delete"
+                           onclick="return confirm('Are you sure?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                <p th:text="${subject.description}" class="subject-desc"></p>
+                <div class="subject-meta">
+                        <span class="priority-badge"
+                              th:classappend="${subject.priority == 1 ? 'priority-high' : (subject.priority == 2 ? 'priority-medium' : 'priority-low')}"
+                              th:text="${subject.priority == 1 ? 'High' : (subject.priority == 2 ? 'Medium' : 'Low')}"></span>
+                    <span><i class="fas fa-clock"></i>
+                            <span th:text="${subject.hoursCompleted}">0</span>/<span th:text="${subject.totalHoursPlanned}">0</span> hrs
+                        </span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar"
+                         th:style="'width:' + ${subject.totalHoursPlanned > 0 ? (subject.hoursCompleted * 100 / subject.totalHoursPlanned) : 0} + '%'">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Subject Modal -->
+        <div id="addSubjectModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-plus-circle"></i> Add New Subject</h3>
+                    <button onclick="closeModal('addSubjectModal')" class="close-btn">&times;</button>
+                </div>
+                <form th:action="@{/subjects/add}" method="post">
+                    <div class="form-group">
+                        <label>Subject Name</label>
+                        <input type="text" name="name" placeholder="e.g., Mathematics" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Brief description..." rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Color</label>
+                            <input type="color" name="color" value="#667eea">
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select name="priority">
+                                <option value="1">High</option>
+                                <option value="2" selected>Medium</option>
+                                <option value="3">Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Planned Hours</label>
+                            <input type="number" name="totalHoursPlanned" value="0" min="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-save"></i> Save Subject
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>
+</body>
+</html>

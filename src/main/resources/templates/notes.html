@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📝 Notes</h1>
+            <button class="btn btn-primary" onclick="openModal('addNoteModal')">
+                <i class="fas fa-plus"></i> Add Note
+            </button>
+        </div>
+
+        <div th:if="${#lists.isEmpty(notes)}" class="empty-state-large">
+            <i class="fas fa-sticky-note"></i>
+            <h3>No Notes Yet</h3>
+            <p>Create your first note!</p>
+        </div>
+
+        <div class="notes-grid">
+            <div th:each="note : ${notes}" class="note-card"
+                 th:classappend="${note.pinned ? 'note-pinned' : ''}">
+                <div class="note-header">
+                    <h3 th:text="${note.title}"></h3>
+                    <div class="note-actions">
+                        <a th:href="@{/notes/pin/{id}(id=${note.id})}" class="btn-icon">
+                            <i th:class="${note.pinned ? 'fas fa-thumbtack pinned' : 'far fa-thumbtack'}"></i>
+                        </a>
+                        <a th:href="@{/notes/delete/{id}(id=${note.id})}" class="btn-icon delete"
+                           onclick="return confirm('Delete this note?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="note-content" th:text="${note.content}"></div>
+                <div class="note-footer">
+                    <span th:if="${note.subject != null}" class="subject-badge" th:text="${note.subject.name}"></span>
+                    <span th:if="${note.category != null}" class="category-badge" th:text="${note.category}"></span>
+                    <span class="note-date" th:text="${#temporals.format(note.createdAt, 'dd MMM yyyy')}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Note Modal -->
+        <div id="addNoteModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-sticky-note"></i> Add New Note</h3>
+                    <button onclick="closeModal('addNoteModal')" class="close-btn">&times;</button>
+                </div>
+                <form th:action="@{/notes/add}" method="post">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" placeholder="Note title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Content</label>
+                        <textarea name="content" rows="6" placeholder="Write your note here..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Subject (Optional)</label>
+                            <select name="subjectId">
+                                <option value="">None</option>
+                                <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${sub.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category">
+                                <option value="General">General</option>
+                                <option value="Important">Important</option>
+                                <option value="Revision">Revision</option>
+                                <option value="Formula">Formula</option>
+                                <option value="Summary">Summary</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-save"></i> Save Note
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>

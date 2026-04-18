@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📊 Dashboard</h1>
+            <p>Welcome back, <span th:text="${userName}"></span>! 👋</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="fas fa-book"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalSubjects}">0</h3>
+                    <p>Total Subjects</p>
+                </div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalStudyHours}">0</h3>
+                    <p>Total Study Hours</p>
+                </div>
+            </div>
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${activeGoals}">0</h3>
+                    <p>Active Goals</p>
+                </div>
+            </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-icon"><i class="fas fa-fire"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalPomodoros}">0</h3>
+                    <p>Pomodoro Sessions</p>
+                </div>
+            </div>
+            <div class="stat-card stat-red">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${completedSchedules}">0</h3>
+                    <p>Completed Tasks</p>
+                </div>
+            </div>
+            <div class="stat-card stat-teal">
+                <div class="stat-icon"><i class="fas fa-sticky-note"></i></div>
+                <div class="stat-info">
+                    <h3 th:text="${totalNotes}">0</h3>
+                    <p>Notes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Study & Chart -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-day"></i> Today's Study Time</h3>
+                </div>
+                <div class="card-body today-stats">
+                    <div class="today-stat">
+                        <span class="today-number" th:text="${todayMinutes}">0</span>
+                        <span>Minutes Today</span>
+                    </div>
+                    <div class="today-stat">
+                        <span class="today-number" th:text="${weekMinutes}">0</span>
+                        <span>Minutes This Week</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-bar"></i> Weekly Study Chart</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="weeklyChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Schedule -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> Today's Schedule</h3>
+                <a href="/schedule" class="btn btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(todaySchedules)}" class="empty-state">
+                    <i class="fas fa-calendar-plus"></i>
+                    <p>No schedule for today. <a href="/schedule">Create one!</a></p>
+                </div>
+                <div class="schedule-list">
+                    <div th:each="schedule : ${todaySchedules}" class="schedule-item">
+                        <div class="schedule-time">
+                            <span th:text="${schedule.startTime}"></span> -
+                            <span th:text="${schedule.endTime}"></span>
+                        </div>
+                        <div class="schedule-info">
+                            <h4 th:text="${schedule.title}"></h4>
+                            <span class="subject-badge" th:text="${schedule.subject.name}"></span>
+                        </div>
+                        <div class="schedule-status">
+                                <span th:class="'status-badge status-' + ${schedule.status.toLowerCase()}"
+                                      th:text="${schedule.status}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Goals -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-bullseye"></i> Active Goals</h3>
+                <a href="/goals" class="btn btn-sm">View All</a>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(goals)}" class="empty-state">
+                    <i class="fas fa-flag"></i>
+                    <p>No active goals. <a href="/goals">Set one!</a></p>
+                </div>
+                <div th:each="goal : ${goals}" class="goal-item">
+                    <div class="goal-info">
+                        <h4 th:text="${goal.title}"></h4>
+                        <span th:text="${goal.goalType}" class="goal-type-badge"></span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" th:style="'width:' + ${goal.progressPercentage} + '%'">
+                            <span th:text="${goal.progressPercentage} + '%'"></span>
+                        </div>
+                    </div>
+                    <span th:text="${goal.completedHours} + '/' + ${goal.targetHours} + ' hours'"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

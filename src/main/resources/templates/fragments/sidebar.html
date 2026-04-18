@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<div th:fragment="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <i class="fas fa-book-open"></i>
+        <h2>Study Planner</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="/subjects" class="nav-item">
+            <i class="fas fa-book"></i>
+            <span>Subjects</span>
+        </a>
+        <a href="/schedule" class="nav-item">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Schedule</span>
+        </a>
+        <a href="/goals" class="nav-item">
+            <i class="fas fa-bullseye"></i>
+            <span>Goals</span>
+        </a>
+        <a href="/pomodoro" class="nav-item">
+            <i class="fas fa-clock"></i>
+            <span>Pomodoro Timer</span>
+        </a>
+        <a href="/notes" class="nav-item">
+            <i class="fas fa-sticky-note"></i>
+            <span>Notes</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout" class="nav-item logout">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</div>
+</html>

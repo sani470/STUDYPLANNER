@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>🎯 Study Goals</h1>
+            <button class="btn btn-primary" onclick="openModal('addGoalModal')">
+                <i class="fas fa-plus"></i> Add Goal
+            </button>
+        </div>
+
+        <div th:if="${#lists.isEmpty(goals)}" class="empty-state-large">
+            <i class="fas fa-flag"></i>
+            <h3>No Goals Yet</h3>
+            <p>Set your first study goal!</p>
+        </div>
+
+        <div class="goals-grid">
+            <div th:each="goal : ${goals}" class="goal-card"
+                 th:classappend="${goal.status == 'COMPLETED' ? 'goal-completed' : ''}">
+                <div class="goal-header">
+                    <h3 th:text="${goal.title}"></h3>
+                    <span th:class="'status-badge status-' + ${goal.status.toLowerCase()}"
+                          th:text="${goal.status}"></span>
+                </div>
+                <p th:text="${goal.description}" class="goal-desc"></p>
+                <div class="goal-meta">
+                    <span class="goal-type-badge" th:text="${goal.goalType}"></span>
+                    <span th:if="${goal.subject != null}" th:text="${goal.subject.name}" class="subject-badge"></span>
+                </div>
+                <div class="goal-dates">
+                    <span><i class="fas fa-play"></i> <span th:text="${goal.startDate}"></span></span>
+                    <span><i class="fas fa-flag-checkered"></i> <span th:text="${goal.endDate}"></span></span>
+                </div>
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span th:text="${goal.completedHours} + '/' + ${goal.targetHours} + ' hours'"></span>
+                        <span th:text="${goal.progressPercentage} + '%'"></span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar"
+                             th:classappend="${goal.progressPercentage >= 100 ? 'progress-complete' : (goal.progressPercentage >= 50 ? 'progress-half' : '')}"
+                             th:style="'width:' + ${goal.progressPercentage} + '%'">
+                        </div>
+                    </div>
+                </div>
+                <div class="goal-actions" th:if="${goal.status != 'COMPLETED'}">
+                    <form th:action="@{/goals/update-progress/{id}(id=${goal.id})}" method="post" class="inline-form">
+                        <input type="number" name="hours" placeholder="Hours" min="1" class="small-input" required>
+                        <button type="submit" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus"></i> Add Hours
+                        </button>
+                    </form>
+                    <a th:href="@{/goals/delete/{id}(id=${goal.id})}" class="btn btn-sm btn-danger"
+                       onclick="return confirm('Delete this goal?')">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Goal Modal -->
+        <div id="addGoalModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-bullseye"></i> Set New Goal</h3>
+                    <button onclick="closeModal('addGoalModal')" class="close-btn">&times;</button>
+                </div>
+                <form th:action="@{/goals/add}" method="post">
+                    <div class="form-group">
+                        <label>Goal Title</label>
+                        <input type="text" name="title" placeholder="e.g., Complete Chapter 5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Goal Type</label>
+                            <select name="goalType">
+                                <option value="DAILY">Daily</option>
+                                <option value="WEEKLY">Weekly</option>
+                                <option value="MONTHLY">Monthly</option>
+                                <option value="CUSTOM">Custom</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Hours</label>
+                            <input type="number" name="targetHours" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject (Optional)</label>
+                        <select name="subjectId">
+                            <option value="">None</option>
+                            <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${sub.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date</label>
+                            <input type="date" name="endDate" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-save"></i> Set Goal
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>

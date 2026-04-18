@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>📅 Study Schedule</h1>
+            <button class="btn btn-primary" onclick="openModal('addScheduleModal')">
+                <i class="fas fa-plus"></i> Add Schedule
+            </button>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-calendar"></i> Calendar View</h3>
+            </div>
+            <div class="card-body">
+                <div id="calendar"></div>
+            </div>
+        </div>
+
+        <!-- Today's Schedule -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-sun"></i> Today's Schedule</h3>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(todaySchedules)}" class="empty-state">
+                    <p>No schedule for today 🎉</p>
+                </div>
+                <table th:if="${!#lists.isEmpty(todaySchedules)}" class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Title</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${todaySchedules}">
+                        <td th:text="${s.startTime} + ' - ' + ${s.endTime}"></td>
+                        <td th:text="${s.title}"></td>
+                        <td><span class="subject-badge" th:text="${s.subject.name}"></span></td>
+                        <td>
+                                    <span th:class="'status-badge status-' + ${s.status.toLowerCase()}"
+                                          th:text="${s.status}"></span>
+                        </td>
+                        <td>
+                            <a th:if="${s.status != 'COMPLETED'}"
+                               th:href="@{/schedule/complete/{id}(id=${s.id})}"
+                               class="btn btn-sm btn-success">
+                                <i class="fas fa-check"></i>
+                            </a>
+                            <a th:href="@{/schedule/delete/{id}(id=${s.id})}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this schedule?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- All Schedules -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> All Schedules</h3>
+            </div>
+            <div class="card-body">
+                <table th:if="${!#lists.isEmpty(schedules)}" class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Title</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${schedules}">
+                        <td th:text="${s.studyDate}"></td>
+                        <td th:text="${s.dayOfWeek}"></td>
+                        <td th:text="${s.startTime} + ' - ' + ${s.endTime}"></td>
+                        <td th:text="${s.title}"></td>
+                        <td><span class="subject-badge" th:text="${s.subject.name}"></span></td>
+                        <td>
+                                    <span th:class="'status-badge status-' + ${s.status.toLowerCase()}"
+                                          th:text="${s.status}"></span>
+                        </td>
+                        <td>
+                            <a th:if="${s.status != 'COMPLETED'}"
+                               th:href="@{/schedule/complete/{id}(id=${s.id})}" class="btn btn-sm btn-success">✓</a>
+                            <a th:href="@{/schedule/delete/{id}(id=${s.id})}" class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete?')">✕</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add Schedule Modal -->
+        <div id="addScheduleModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-calendar-plus"></i> Add Schedule</h3>
+                    <button onclick="closeModal('addScheduleModal')" class="close-btn">&times;</button>
+                </div>
+                <form th:action="@{/schedule/add}" method="post">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" placeholder="e.g., Study Algebra" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <select name="subjectId" required>
+                            <option value="">Select Subject</option>
+                            <option th:each="sub : ${subjects}" th:value="${sub.id}" th:text="${sub.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea name="description" rows="2" placeholder="What to study..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" name="studyDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Start Time</label>
+                            <input type="time" name="startTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label>End Time</label>
+                            <input type="time" name="endTime" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-save"></i> Save Schedule
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:src="@{/js/calendar.js}"></script>
+<script>
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: header}"></head>
+<body class="landing-page">
+<div class="landing-container">
+    <nav class="landing-nav">
+        <div class="logo">
+            <i class="fas fa-book-open"></i>
+            <span>Study Planner</span>
+        </div>
+        <div class="nav-links">
+            <a href="/login" class="btn btn-outline">Login</a>
+            <a href="/register" class="btn btn-primary">Sign Up</a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1>📚 Plan Your Studies<br><span class="highlight">Achieve Your Goals</span></h1>
+            <p>Organize your study schedule, track your progress, and boost your productivity with our all-in-one study planner.</p>
+            <a href="/register" class="btn btn-primary btn-large">Get Started Free →</a>
+
+            <div class="features-preview">
+                <div class="feature-badge"><i class="fas fa-calendar"></i> Smart Scheduling</div>
+                <div class="feature-badge"><i class="fas fa-chart-line"></i> Progress Tracking</div>
+                <div class="feature-badge"><i class="fas fa-clock"></i> Pomodoro Timer</div>
+                <div class="feature-badge"><i class="fas fa-sticky-note"></i> Quick Notes</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
